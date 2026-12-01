@@ -180,6 +180,16 @@
   var navItems = document.querySelectorAll(".nav-item[data-target]");
   var validTargets = ["scores", "music", "about"];
   var previousRoute = null;
+  // the built pages (/scores/gatorville/, /music/ ... - see
+  // tools/build-pages.py) are copies of this page that name the route
+  // they stand for instead of carrying a #hash. Used once, on load.
+  var bootRoute = typeof window.__ROUTE__ === "string" ? window.__ROUTE__ : null;
+  var keepBuiltTitle = !!bootRoute;
+  function routeString() {
+    var hash = (location.hash || "").replace("#", "").toLowerCase();
+    if (!hash && bootRoute) { hash = bootRoute.toLowerCase(); }
+    return hash;
+  }
 
   // Scores has a second level: #scores is the poster shelf, and
   // #scores/<slug> is one project's page. The slugs come straight from
@@ -198,7 +208,8 @@
   }
 
   function showRoute() {
-    var hash = (location.hash || "").replace("#", "").toLowerCase();
+    var hash = routeString();
+    bootRoute = null;            // a real hash takes over from here on
     var parts = hash.split("/");
     var target = validTargets.indexOf(parts[0]) !== -1 ? parts[0] : "home";
     // an unknown slug just falls back to the shelf
@@ -237,7 +248,12 @@
       }
     });
 
-    if (target === "home") {
+    // a built page arrives with its own <title> (richer than the one
+    // below, and what search results show) - leave that one alone on
+    // the first render and take over from the next route change on
+    if (keepBuiltTitle) {
+      keepBuiltTitle = false;
+    } else if (target === "home") {
       document.title = "moretti incorporated";
     } else if (project) {
       var nameEl = project.querySelector(".score-sticky-word");
@@ -263,7 +279,7 @@
   }
 
   function routeKeyFromHash() {
-    var parts = (location.hash || "").replace("#", "").toLowerCase().split("/");
+    var parts = routeString().split("/");
     var target = validTargets.indexOf(parts[0]) !== -1 ? parts[0] : "home";
     var project = target === "scores" && parts[1] ? findScoreProject(parts[1]) : null;
     return target + (project ? "/" + project.dataset.project : "");
@@ -832,6 +848,9 @@
 
   var logo = document.getElementById("logo");
   logo.addEventListener("click", function (e) {
+    // on a built page the landing page is a different URL, so go there
+    // rather than leaving /scores/gatorville/ in the address bar
+    if (location.pathname !== "/") return;
     e.preventDefault();
     if (location.hash && location.hash !== "#") {
       location.hash = "";
