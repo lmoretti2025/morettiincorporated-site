@@ -720,6 +720,25 @@ a.score-sticky-word:hover{
   color:rgba(255,255,255,0.8);
 }
 
+/* link out to the film itself, under the synopsis */
+/* the film and its soundtrack, side by side (stacked on a narrow screen) */
+.score-links{
+  margin-top:12px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 22px;
+}
+.score-watch{
+  display:inline-block;
+  font-size:11px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--white-dim);
+  text-decoration:none;
+  transition: color .25s var(--ease);
+}
+.score-watch:hover{ color:var(--white-bright); }
+
 .score-figure-a{ width:74%; align-self:flex-start; }
 
 /* a film that opens on its right-hand still: the open space to its left
